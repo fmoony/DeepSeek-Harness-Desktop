@@ -16,6 +16,14 @@ DeepSeek Harness 的桌面客户端：Electron 壳 + 内嵌的 dsh 服务器与�
    在界面「设置」里配置模型（API Key / 端点）后即可对话。
 3. 数据目录：`%APPDATA%\dsh-desktop\dsh-home`（卸载应用时数据会保留）。
 
+## 卸载
+
+- 从「开始菜单 → DeepSeek Harness Desktop → 卸载 DeepSeek Harness Desktop」运行卸载程序。
+- 卸载器会先自动结束正在运行的应用及其本地服务器子进程（整个进程树），再删除程序目录、
+  开始菜单/桌面快捷方式与注册表卸载项；应用仅写入 HKCU 卸载项，不产生 HKLM、文件关联等其它痕迹。
+- 默认保留用户数据（`%APPDATA%\dsh-desktop`：会话记录、模型配置、外观壁纸等）；
+  卸载时勾选「同时删除用户数据」即可完全清理。
+
 ## 目录结构
 
 ```

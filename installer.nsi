@@ -32,6 +32,7 @@ SetCompressor /SOLID lzma
 !insertmacro MUI_PAGE_FINISH
 
 !insertmacro MUI_UNPAGE_CONFIRM
+!insertmacro MUI_UNPAGE_COMPONENTS
 !insertmacro MUI_UNPAGE_INSTFILES
 
 !insertmacro MUI_LANGUAGE "SimpChinese"
@@ -61,10 +62,22 @@ Section "MainSection" SEC01
   CreateShortCut "$DESKTOP\${PRODUCT_NAME}.lnk" "$INSTDIR\DSHDesktop.exe" "" "$INSTDIR\DSHDesktop.exe" 0
 SectionEnd
 
-Section "Uninstall"
+Section "un.MainSection"
+  ; 先结束正在运行的应用及其 dsh 服务器子进程(整个进程树),
+  ; 避免文件占用导致程序目录删除残留、子进程变孤儿进程
+  nsExec::Exec 'taskkill /F /T /IM DSHDesktop.exe'
+  Sleep 1000
+
   Delete "$INSTDIR\Uninstall.exe"
   RMDir /r "$INSTDIR"
-  RMDir "$SMPROGRAMS\${PRODUCT_NAME}"
+  ; 开始菜单目录含快捷方式文件,必须用 /r 才能删干净
+  RMDir /r "$SMPROGRAMS\${PRODUCT_NAME}"
   Delete "$DESKTOP\${PRODUCT_NAME}.lnk"
   DeleteRegKey ${UNINST_ROOT_KEY} "${UNINST_KEY}"
+SectionEnd
+
+Section /o "同时删除用户数据(会话记录、模型配置、外观壁纸等)" un.Data
+  ; 默认不勾选,与"卸载保留数据"的默认行为一致;
+  ; 勾选后连 %APPDATA%\dsh-desktop 一并删除,实现完全干净卸载
+  RMDir /r "$APPDATA\dsh-desktop"
 SectionEnd
