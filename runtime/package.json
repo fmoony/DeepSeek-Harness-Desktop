@@ -1,0 +1,9 @@
+{
+  "name": "dsh-desktop-runtime",
+  "private": true,
+  "version": "0.1.0",
+  "description": "DeepSeek Harness Desktop 内嵌的 dsh 服务器运行时依赖",
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.1.0-rc.6"
+  }
+}

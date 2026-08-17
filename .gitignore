@@ -1,0 +1,30 @@
+# 依赖与构建产物
+node_modules/
+runtime/node_modules/
+.app-dist/
+dist/
+win-unpacked/
+
+# 本机工具链与运行时下载
+.tools/
+node-runtime/
+.npm-cache/
+.electron-cache/
+.builder-cache/
+.electron-devdata/
+
+# 本机 npm 配置(含代理与缓存路径,不得入库)
+.npmrc
+runtime/.npmrc
+
+# 日志
+*.log
+*.log.err
+.dev-run*.log.err
+npm-debug.log*
+
+# 系统 / 编辑器
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

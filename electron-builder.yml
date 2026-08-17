@@ -1,0 +1,59 @@
+appId: com.deepseek.dsh-desktop
+productName: DeepSeek Harness Desktop
+copyright: Copyright © 2026 DeepSeek Harness
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - main.js
+  - package.json
+  # 视觉增强层(苹果视觉层 + 外观插件 + preload 桥),必须与 main.js 一起进 asar
+  - apple.css
+  - enhance.js
+  - preload.js
+
+asar: true
+
+# 桌面应用携带的服务器运行时：dsh 全量依赖 + 独立 Node 运行时
+# 注意：runtime/.npmrc 含本机代理与缓存路径，lock 文件含本机构建信息，
+# 均不得打包进安装包（防止泄露本机信息）
+extraResources:
+  - from: runtime
+    to: dsh
+    filter:
+      - "**/*"
+      - "!**/node_modules/.cache/**"
+      - "!**/.npmrc"
+      - "!**/package-lock.json"
+      - "!**/.package-lock.json"
+  - from: node-runtime
+    to: node
+  - from: build/icon.ico
+    to: dsh-desktop.ico
+
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  icon: build/icon.ico
+  executableName: DSHDesktop
+  artifactName: DSH-Desktop-Setup-${version}-${arch}.${ext}
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: DeepSeek Harness Desktop
+  uninstallDisplayName: DeepSeek Harness Desktop
+  deleteAppDataOnUninstall: false
+
+npmRebuild: false
+
+# 使用工程内缓存,避免写入系统 AppData(沙箱/便携环境兼容)
+electronDownload:
+  cache: C:/Users/tian-tian/Documents/dsh/desktop/.electron-cache

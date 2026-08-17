@@ -1,0 +1,266 @@
+/* ============================================================
+   DeepSeek Harness 桌面版 · 苹果设计视觉层
+   圆角 / 立体(分层阴影)/ 毛玻璃(backdrop-filter)
+   由 Electron 主进程在页面加载后注入;不改变 DSW 品牌色板,
+   全部基于既有设计令牌,深浅色均适用。
+   ============================================================ */
+
+/* ---------- 字体与渲染 ---------- */
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", "PingFang SC", "HarmonyOS Sans SC", "MiSans",
+    "Noto Sans SC", "Microsoft YaHei", system-ui, Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ---------- 滚动条:纤细半透明,悬停加深 ---------- */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--dsw-alias-scrollbar-bg-l2, #c6c6c8) 70%, transparent);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--dsw-alias-scrollbar-hover-l2, #9a9aa0) 80%, transparent);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-track { background: transparent; }
+
+/* ---------- 毛玻璃侧栏与头部 ----------
+   注意:backdrop-filter 会使后代 position:fixed 元素(设置面板等模态框)
+   以本元素为包含块 —— 模态框会被困在侧栏内,变成手机式窄抽屉。
+   因此模糊层改由 ::before 伪元素承担,侧栏本身不再建立 fixed 包含块。 */
+.pI_x6G_sidebarCol { position: relative; }
+/* 关键层级修复:侧栏内的 .hHd-Xa_root 因 z-index:1 成为层叠上下文,会把
+   设置面板 overlay(z-index:1000)困在侧栏层级里,被中列 z-index:1 的
+   输入卡/hero 盖住(设置界面显示不全)。把中列压进 z-index:0 的上下文,
+   使侧栏(含设置弹层)整体位于主内容之上。 */
+.pI_x6G_centerCol { position: relative; z-index: 0; }
+.pI_x6G_sidebarCol::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 78%, transparent);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+}
+.hHd-Xa_root {
+  background: transparent !important;
+  position: relative;
+  z-index: 1;
+}
+.wSkVaW_header {
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 72%, transparent);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  border-bottom: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 60%, transparent) !important;
+}
+
+/* ---------- 输入卡:更圆的圆角 + 立体阴影 ---------- */
+.uV2eYG_card {
+  border-radius: 24px !important;
+  background: color-mix(in srgb, var(--dsw-specific-input-major) 86%, transparent);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 8px 24px rgba(0, 0, 0, 0.10),
+    0 24px 64px rgba(0, 0, 0, 0.08) !important;
+  transition: box-shadow .25s var(--ds-ease-in-out, ease), border-color .25s var(--ds-ease-in-out, ease);
+}
+.uV2eYG_card:focus-within {
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.06),
+    0 10px 32px rgba(0, 0, 0, 0.14),
+    0 32px 80px rgba(0, 0, 0, 0.10) !important;
+}
+
+/* ---------- 气泡与卡片圆角统一 ---------- */
+.gdEzaW_bubble { border-radius: 20px !important; }
+.bqrRRG_card, .bqrRRG_root .bqrRRG_card { border-radius: 18px !important; }
+
+/* ---------- 弹窗/面板:毛玻璃 + 立体 ---------- */
+[role="dialog"],
+._dialog_15u5s_22,
+.jLrgrW_dialog {
+  border-radius: 18px !important;
+  background: color-mix(in srgb, var(--dsw-specific-menu, var(--dsw-alias-bg-overlay)) 82%, transparent);
+  backdrop-filter: blur(32px) saturate(170%);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.10),
+    0 24px 80px rgba(0, 0, 0, 0.22) !important;
+}
+._3e4SsG_menu,
+[class*="_menu"] {
+  border-radius: 14px !important;
+  background: color-mix(in srgb, var(--dsw-specific-menu) 85%, transparent);
+  backdrop-filter: blur(24px) saturate(170%);
+  -webkit-backdrop-filter: blur(24px) saturate(170%);
+  box-shadow:
+    0 4px 12px rgba(0, 0, 0, 0.10),
+    0 16px 48px rgba(0, 0, 0, 0.18) !important;
+}
+
+/* ---------- 详情面板抽屉:立体投影 ---------- */
+.pI_x6G_detailsCol {
+  box-shadow: -16px 0 48px rgba(0, 0, 0, 0.18);
+}
+
+/* ---------- 按钮:统一药丸圆角 + 柔和立体感 ---------- */
+button {
+  transition: transform .12s var(--ds-ease-in-out, ease), box-shadow .2s var(--ds-ease-in-out, ease), background-color .15s var(--ds-ease-in-out, ease), opacity .15s var(--ds-ease-in-out, ease);
+}
+button:active:not(:disabled) { transform: scale(.97); }
+
+/* ---------- 会话列表行:悬停微浮起 ---------- */
+.YDXeBa_sessionRow { transition: background-color .15s ease, transform .15s ease; border-radius: 10px; }
+.YDXeBa_sessionRow:hover { transform: translateY(-1px); }
+
+/* ============================================================
+   壁纸模式(外观插件开启照片背景时,body[data-dsh-wallpaper="1"])
+   内容表面转半透明毛玻璃,照片透过表面隐约可见。
+   侧栏模糊同样由 ::before 承担,避免困住 fixed 模态框。
+   ============================================================ */
+body[data-dsh-wallpaper="1"] #root { position: relative; z-index: 1; }
+body[data-dsh-wallpaper="1"] .pI_x6G_sidebarCol::before {
+  background: color-mix(in srgb, var(--dsw-specific-sidebar-fill) 62%, transparent);
+  backdrop-filter: blur(36px) saturate(180%);
+  -webkit-backdrop-filter: blur(36px) saturate(180%);
+}
+body[data-dsh-wallpaper="1"] .pI_x6G_frame { background: transparent !important; }
+body[data-dsh-wallpaper="1"] .pI_x6G_centerCol { background: transparent !important; }
+body[data-dsh-wallpaper="1"] .wSkVaW_header {
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 55%, transparent) !important;
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+}
+body[data-dsh-wallpaper="1"] .uV2eYG_card {
+  background: color-mix(in srgb, var(--dsw-specific-input-major) 76%, transparent);
+  backdrop-filter: blur(28px) saturate(170%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+}
+body[data-dsh-wallpaper="1"] .wSkVaW_root,
+body[data-dsh-wallpaper="1"] .Md3f7G_root { background: transparent !important; }
+
+/* ============================================================
+   顶部现代化(苹果设计哲学):大标题头部 + iOS 分段控件标签
+   ============================================================ */
+.wSkVaW_header {
+  padding: 16px 24px 0 !important;
+  background: color-mix(in srgb, var(--dsw-alias-bg-base) 76%, transparent);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  border-bottom: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1) 55%, transparent) !important;
+}
+.wSkVaW_titleRow {
+  min-height: 46px !important;
+  align-items: baseline !important;
+}
+/* 面包屑:当前级 = 大标题;上级 = 次级灰色 */
+.wSkVaW_crumbs { min-width: 0; }
+.wSkVaW_crumbCurrent {
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+  color: var(--dsw-alias-label-primary) !important;
+}
+.wSkVaW_crumbSeg {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--dsw-alias-label-secondary);
+  transition: color .15s ease;
+}
+.wSkVaW_crumbSeg:hover { color: var(--dsw-alias-label-primary); }
+.wSkVaW_crumbSep { color: var(--dsw-alias-label-tertiary); }
+
+/* 标签行:iOS 分段控件 */
+.wSkVaW_tabs {
+  display: inline-flex !important;
+  gap: 2px !important;
+  margin: 12px 0 12px !important;
+  padding: 3px !important;
+  border-radius: 11px !important;
+  background: color-mix(in srgb, var(--dsw-alias-interactive-bg-hover, rgba(127,127,127,.10)) 88%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: inset 0 1px 2px rgba(0,0,0,.04);
+}
+.wSkVaW_tab {
+  border: none !important;
+  background: transparent !important;
+  border-radius: 8px !important;
+  padding: 6px 16px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: var(--dsw-alias-label-secondary) !important;
+  cursor: pointer;
+  transition: background-color .18s ease, color .18s ease, box-shadow .18s ease;
+}
+.wSkVaW_tab:hover { color: var(--dsw-alias-label-primary) !important; }
+.wSkVaW_tabActive,
+.wSkVaW_tab.wSkVaW_tabActive {
+  background: var(--dsw-alias-bg-layer-1, #ffffff) !important;
+  color: var(--dsw-alias-label-primary) !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.10), 0 3px 10px rgba(0,0,0,.06);
+}
+body[data-ds-dark-theme] .wSkVaW_tabActive,
+body[data-ds-dark-theme] .wSkVaW_tab.wSkVaW_tabActive {
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1, #1c1c1e) 92%, #ffffff) !important;
+  box-shadow: 0 1px 3px rgba(0,0,0,.35);
+}
+
+/* 头部工具按钮:圆角悬浮胶囊 */
+.wSkVaW_headerActions button,
+.wSkVaW_headerUtilities button {
+  border-radius: 10px !important;
+}
+.wSkVaW_headerActions button:hover,
+.wSkVaW_headerUtilities button:hover {
+  background: color-mix(in srgb, var(--dsw-alias-interactive-bg-hover) 100%, transparent);
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+/* ============================================================
+   设置界面:桌面化(适配电脑)
+   --------------------------------------------
+   设置面板为 800px 居中模态框(macOS「系统设置」式双栏布局):
+   左侧导航栏 + 右侧内容区。面板本体由设置包渲染,这里做
+   苹果风打磨:导航栏浅色材质、细分隔线、大标题、内容留白。
+   ============================================================ */
+.VOzbGW_panel {
+  border-radius: 20px !important;
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.08),
+    0 12px 40px rgba(0, 0, 0, 0.12),
+    0 32px 96px rgba(0, 0, 0, 0.20) !important;
+}
+.VOzbGW_nav {
+  background: color-mix(in srgb, var(--dsw-alias-bg-layer-1, #f5f5f7) 55%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--dsw-alias-border-l1, rgba(0,0,0,.08)) 55%, transparent);
+}
+.VOzbGW_navTitle {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+.VOzbGW_navCell { border-radius: 9px !important; }
+.VOzbGW_navCell.VOzbGW_active {
+  background: color-mix(in srgb, var(--dsw-specific-sidebar-nav-item-active, rgba(0,0,0,.06)) 88%, var(--dsw-alias-bg-layer-1, #ffffff)) !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,.04);
+}
+body[data-ds-dark-theme] .VOzbGW_navCell.VOzbGW_active {
+  background: color-mix(in srgb, var(--dsw-specific-sidebar-nav-item-active, rgba(255,255,255,.12)) 92%, var(--dsw-alias-bg-layer-1, #1c1c1e)) !important;
+}
+.VOzbGW_header {
+  padding: 20px 28px 6px !important;
+}
+.VOzbGW_options {
+  padding: 4px 32px 32px !important;
+  max-width: 620px;
+}

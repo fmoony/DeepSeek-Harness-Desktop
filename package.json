@@ -1,0 +1,17 @@
+{
+  "name": "dsh-desktop",
+  "productName": "DeepSeek Harness Desktop",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness WebUI 桌面版 — 内嵌 dsh web 服务器的 Windows 桌面应用",
+  "main": "main.js",
+  "author": "DeepSeek Harness",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^43.4.0",
+    "electron-builder": "^26.15.3"
+  }
+}
